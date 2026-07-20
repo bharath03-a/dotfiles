@@ -1,0 +1,68 @@
+command_timeout = 1000
+
+format = """
+$directory\
+$git_branch\
+$nodejs\
+$python\
+$rust\
+$gcloud\
+$cmd_duration\
+$line_break\
+$character"""
+
+right_format = """$git_status"""
+
+[directory]
+style = "#b4befe"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+format = "on [$symbol$branch]($style) "
+symbol = " "
+style = "#cba6f7"
+
+[git_status]
+format = "[\\[$all_status$ahead_behind\\]]($style) "
+style = "#6c7086"
+conflicted = "="
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+untracked = "?"
+stashed = "$"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"
+
+[nodejs]
+format = "via [🅱 $version](#94e2d5) "
+detect_files = ["package.json", ".nvmrc"]
+
+[python]
+format = "via [🐍 $version](#f9e2af) "
+
+[rust]
+format = "via [🦀 $version](#eba0ac) "
+
+[gcloud]
+format = "on [☁️ $project](#89b4fa) "
+
+[cmd_duration]
+format = "took [$duration](#f9e2af) "
+min_time = 2000
+
+[battery]
+full_symbol = "🔋"
+charging_symbol = "🔌"
+discharging_symbol = "⚡"
+
+[[battery.display]]
+threshold = 20
+style = "bold red"
+
+[character]
+success_symbol = "[❯](#a6e3a1)"
+error_symbol = "[❯](#eba0ac)"

@@ -24,7 +24,8 @@ link_path() {
 link_path "$ROOT/config/nvim" "$HOME/.config/nvim"
 link_path "$ROOT/config/wezterm" "$HOME/.config/wezterm"
 link_path "$ROOT/config/herdr/config.toml" "$HOME/.config/herdr/config.toml"
+link_path "$ROOT/config/starship.toml" "$HOME/.config/starship.toml"
 link_path "$ROOT/home/zshrc" "$HOME/.zshrc"
 
 echo
-echo "Done. Restart WezTerm/Herdr and open Neovim. Run :Lazy sync if plugins need installing."
+echo "Done. Restart WezTerm/Herdr or open a new shell, and open Neovim. Run :Lazy sync if plugins need installing."
