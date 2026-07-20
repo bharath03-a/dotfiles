@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+backup_dir="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+
+link_path() {
+  local src="$1"
+  local dest="$2"
+  mkdir -p "$(dirname "$dest")"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    if [ "$(readlink "$dest" 2>/dev/null || true)" = "$src" ]; then
+      echo "already linked: $dest"
+      return
+    fi
+    mkdir -p "$backup_dir$(dirname "$dest")"
+    mv "$dest" "$backup_dir$dest"
+    echo "backed up: $dest -> $backup_dir$dest"
+  fi
+  ln -s "$src" "$dest"
+  echo "linked: $dest -> $src"
+}
+
+link_path "$ROOT/config/nvim" "$HOME/.config/nvim"
+link_path "$ROOT/config/wezterm" "$HOME/.config/wezterm"
+link_path "$ROOT/config/herdr/config.toml" "$HOME/.config/herdr/config.toml"
+link_path "$ROOT/home/zshrc" "$HOME/.zshrc"
+
+echo
+echo "Done. Restart WezTerm/Herdr and open Neovim. Run :Lazy sync if plugins need installing."

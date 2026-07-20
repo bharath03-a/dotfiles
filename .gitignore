@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+*.sock
+session.json
+release-notes.json
+lazy-lock.json.tmp
