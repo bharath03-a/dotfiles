@@ -28,6 +28,8 @@ link_path "$ROOT/config/herdr-app/settings.json" "$HOME/.config/herdr-app/settin
 link_path "$ROOT/config/herdr-app/keys.json" "$HOME/.config/herdr-app/keys.json"
 link_path "$ROOT/config/herdr-app/themes/mono-dark.json" "$HOME/.config/herdr-app/themes/mono-dark.json"
 link_path "$ROOT/config/herdr-app/themes/tokyo-night.json" "$HOME/.config/herdr-app/themes/tokyo-night.json"
+link_path "$ROOT/config/herdr-app/themes/polar-aurora.json" "$HOME/.config/herdr-app/themes/polar-aurora.json"
+link_path "$ROOT/config/herdr-app/themes/alpine-milk.json" "$HOME/.config/herdr-app/themes/alpine-milk.json"
 link_path "$ROOT/config/herdr-app/layouts/my-herdr.json" "$HOME/.config/herdr-app/layouts/my-herdr.json"
 for mod in prs issues inbox my-sheet-tabs my-sheet-pane space-folders agent-usage; do
   link_path "$ROOT/config/herdr-app/mods/$mod" "$HOME/.config/herdr-app/mods/$mod"
