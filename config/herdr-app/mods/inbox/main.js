@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
-import { h_flex, v_flex, Scrollbar, ScrollHandle } from "gpui-base";
-import { agents, appHome, checking, exec, hc, nextCommand, run, theme, window } from "herdr";
+import { Input, InputState, h_flex, v_flex, Scrollbar, ScrollHandle } from "gpui-base";
+import { agents, appHome, checking, exec, hc, nextCommand, notify, run, theme, window } from "herdr";
 
 const REFRESH_MS = 30_000;
 
@@ -13,6 +13,9 @@ export default class InboxPanel extends View {
     this.loading = false;
     this.polling = false;
     this.scroll = ScrollHandle.new();
+    this.replyTarget = null;
+    this.replyInput = InputState.new({ placeholder: "Reply to agent… (Enter to send)" });
+    this.replyInput.on("submit", (_ev, cx) => this.sendReply(cx));
 
     if (checking()) return;
 
@@ -39,6 +42,27 @@ export default class InboxPanel extends View {
         return;
       }
       this.refresh(cx);
+    });
+  }
+
+  close() {
+    this.replyInput?.release();
+  }
+
+  sendReply(cx) {
+    const text = this.replyInput?.value()?.trim();
+    const target = this.replyTarget || agents().find((a) => a.status === "blocked")?.address;
+    if (!text || !target) return;
+    this.replyInput.set_value("");
+    this.replyInput.blur();
+    cx.spawn(async (cx) => {
+      const r = await hc(["send", target, text + "\r"]);
+      if (r.code === 0) {
+        notify({ title: "Sent reply", body: `Delivered to ${target}` });
+        this.refresh(cx);
+      } else {
+        notify({ title: "Reply failed", body: r.stderr || "Could not send", level: "warning" });
+      }
     });
   }
 
@@ -189,14 +213,41 @@ export default class InboxPanel extends View {
                 )
             )
             .child(
-              div()
-                .px(6)
-                .py(2)
-                .rounded(5)
-                .bg(t.raised)
-                .text_size(10.5)
-                .text_color(t.muted)
-                .child(a.pane ? "Focus" : "Peek")
+              h_flex()
+                .items_center()
+                .gap(4)
+                .when(showSnip, (el) =>
+                  el.child(
+                    div()
+                      .id(`inbox-reply-btn-${a.address}`)
+                      .px(6)
+                      .py(2)
+                      .rounded(5)
+                      .bg(t.raised)
+                      .text_size(10.5)
+                      .text_color(t.foreground)
+                      .cursor_pointer()
+                      .hover((s) => s.bg(t.selected))
+                      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+                      .on_click((_e, cx) => {
+                        cx.stop_propagation();
+                        this.replyTarget = a.address;
+                        this.replyInput.focus();
+                        cx.notify();
+                      })
+                      .child("Reply")
+                  )
+                )
+                .child(
+                  div()
+                    .px(6)
+                    .py(2)
+                    .rounded(5)
+                    .bg(t.raised)
+                    .text_size(10.5)
+                    .text_color(t.muted)
+                    .child(a.pane ? "Focus" : "Peek")
+                )
             )
         )
         .when(Boolean(a.title && a.title !== a.address), (el) =>
@@ -211,6 +262,49 @@ export default class InboxPanel extends View {
               .text_size(11)
               .text_color(t.muted)
               .child(this.snips[a.address])
+          )
+        )
+        .when(showSnip && (this.replyTarget === a.address || (!this.replyTarget && blocked[0]?.address === a.address)), (el) =>
+          el.child(
+            h_flex()
+              .gap(6)
+              .items_center()
+              .pt(2)
+              .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+              .on_click((_e, cx) => {
+                cx.stop_propagation();
+                this.replyTarget = a.address;
+              })
+              .child(
+                div()
+                  .flex_1()
+                  .px(7)
+                  .py(4)
+                  .rounded(6)
+                  .bg(t.raised)
+                  .border_1()
+                  .border_color(t.border)
+                  .child(Input.new(this.replyInput).w_full().text_size(11.5).text_color(t.foreground))
+              )
+              .child(
+                div()
+                  .id(`inbox-send-${a.address}`)
+                  .px(8)
+                  .py(5)
+                  .rounded(6)
+                  .bg(t.selected)
+                  .text_size(11)
+                  .font_medium()
+                  .text_color(t.foreground)
+                  .cursor_pointer()
+                  .hover((s) => s.bg(t.hover))
+                  .on_click((_e, cx) => {
+                    cx.stop_propagation();
+                    this.replyTarget = a.address;
+                    this.sendReply(cx);
+                  })
+                  .child("Send")
+              )
           )
         );
 
