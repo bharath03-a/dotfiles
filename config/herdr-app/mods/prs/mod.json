@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "palette": [
+    {
+      "title": "Refresh GitHub PRs",
+      "command": "prs.refresh",
+      "words": "github pull requests pr"
+    }
+  ]
+}

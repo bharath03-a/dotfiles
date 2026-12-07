@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Agent usage",
+  "palette": [
+    { "title": "Agent usage: refresh", "command": "agent-usage.refresh", "words": "usage limit token cost claude codex opencode antigravity kimi cursor copilot" }
+  ]
+}

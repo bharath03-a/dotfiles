@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "palette": [
+    {
+      "title": "Refresh Inbox",
+      "command": "inbox.refresh",
+      "words": "inbox triage agents notifications"
+    }
+  ]
+}
